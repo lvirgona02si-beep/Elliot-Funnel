@@ -17,10 +17,8 @@ window.ELM = {
   coachFirstName: 'Elliot',
   coachRole: 'Physique Coach',
   coachPhoto: 'assets/elliot-headshot.jpg',
-  // Still needed. Until then the pages show "[Elliot's number]" and
-  // "[email address]".
-  coachPhone: '',
-  contactEmail: '',
+  coachPhone: '+61 489 974 467',
+  contactEmail: 'elliotm258@gmail.com',
   privacyUrl: 'privacy.html',
   termsUrl: 'terms.html',
   // Empty: the footer link is hidden.
@@ -130,7 +128,7 @@ window.ELM = {
   // ---- Booking ---------------------------------------------------------
   // The ID of Elliot's GHL calendar, embedded in the pop-up on result.html
   // and on booking.html. Empty: a placeholder shows.
-  bookingCalendarId: '',
+  bookingCalendarId: 'BbrDM4IEpUQsdiREcO0Y',
   // Where a booking made in it goes next. In GHL, leave the calendar's own
   // redirect off: the listener at the bottom of this file does it, and
   // passes the booked time so confirmed.html can offer "add to calendar".
