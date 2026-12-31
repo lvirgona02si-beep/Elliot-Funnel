@@ -107,7 +107,7 @@ window.ELM = {
   // ---- CRM (GoHighLevel) -----------------------------------------------
   // An inbound webhook in Elliot's sub-account. While it is empty the form
   // shows an error and refuses to submit, so a lead is never lost quietly.
-  registrationWebhook: '',
+  registrationWebhook: 'https://services.leadconnectorhq.com/hooks/g0nLlN6Z53xBWRqErFb1/webhook-trigger/a3981208-49c2-4fd7-b2c4-2804f4f02996',
   // Where the form goes once it is sent.
   resultUrl: 'result.html',
   // The results page sends watched-start, watched-25, -50, -75,
