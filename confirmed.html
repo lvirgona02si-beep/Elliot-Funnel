@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ELM Coaching | You're booked in!</title>
+<meta name="description" content="Your free 1:1 game plan session is booked. Here's what happens next." />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='16' y='21.5' font-family='Montserrat,Helvetica,Arial,sans-serif' font-weight='700' font-size='15' text-anchor='middle' fill='%23EAC89C'%3EE%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:ital,wght@1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<!-- Settings for every page, and the Meta pixel once it has an ID. -->
+<script src="config.js"></script>
+<link rel="stylesheet" href="brand.css?v=1" />
+</head>
+<body class="pg-confirm">
+<header class="header">
+  <a class="wordmark" href="index.html" aria-label="ELM Coaching" data-elm-logo><span class="wm-main">ELM Coaching</span></a>
+</header>
+
+<main class="shell">
+
+  <section class="confirm-hero">
+    <!-- Elliot's photo (coachPhoto in config.js), the tick on its corner -->
+    <div class="confirm-host">
+      <div class="host-avatar" role="img" aria-label="Elliot, ELM Coaching" data-elm-photo></div>
+      <div class="confirm-tick" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+    </div>
+    <span class="eyebrow">Booking confirmed</span>
+    <h1 id="confirmTitle">You&rsquo;re booked in! Here&rsquo;s what happens next</h1>
+    <p class="confirm-sub">Most guys will start again on Monday. You actually did something about it. I&rsquo;m keen to meet you and get stuck in.</p>
+  </section>
+
+  <!-- Step 1: confirmVideoFile or confirmVideoWistiaId in config.js -->
+  <section class="confirm-step">
+    <p class="step-label"><span class="step-num">1</span><span>Step 1: Watch this short video from <span data-elm="coachFirstName">Elliot</span></span></p>
+    <div class="player confirm-player" id="confirmPlayer">
+      <div class="slot-empty" id="confirmEmpty"><span class="ph">[Elliot&rsquo;s booking confirmation video goes here]</span></div>
+      <!-- It starts silent, as browsers only allow that; a tap starts it again
+           from the beginning with sound, and the player's controls appear. -->
+      <div class="player-over" id="confirmOver" hidden>
+        <button type="button" class="player-play" id="confirmPlay" aria-label="Play" hidden>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+        </button>
+        <button type="button" class="player-sound" id="confirmSound" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
+          <span>Tap for sound</span>
+        </button>
+      </div>
+    </div>
+    <p class="step-caption"><strong>A sneak peek into the system for going from skinny fat to a physique people notice.</strong> We&rsquo;ll use the same approach when building your action plan on the call&hellip;</p>
+  </section>
+
+  <!-- Step 2: the confirmation message -->
+  <section class="confirm-step">
+    <div class="step-card">
+      <p class="step-label"><span class="step-num">2</span><span>Step 2: Confirm your call</span></p>
+      <h2>Reply to the confirmation text</h2>
+      <p>Keep an eye on your SMS/Inbox to confirm your call! <strong>Remember to reply to the confirmation text so you don&rsquo;t lose your spot.</strong> Then add it to your calendar, so it doesn&rsquo;t get lost in your week.</p>
+      <!-- Add to calendar. Shown only when the booking's time is known: the
+           GHL listener in config.js passes it as ?start=. The length is
+           sessionMinutes in config.js. -->
+      <div class="add-cal" id="addCal" hidden>
+        <p class="add-cal-time" id="addCalTime"></p>
+        <div class="add-cal-btns">
+          <a class="cta-btn add-cal-btn" id="calGoogle" target="_blank" rel="noopener">Google Calendar</a>
+          <a class="cta-btn add-cal-btn" id="calOutlook" target="_blank" rel="noopener">Outlook</a>
+          <a class="cta-btn add-cal-btn" id="calIcs" download="call-with-elliot.ics">Apple / other</a>
+        </div>
+      </div>
+      <!-- When the time is not known: point them to the calendar invite in
+           their inbox, with a drawn example of where "Yes" is. -->
+      <div class="rsvp" id="rsvp">
+        <div class="rsvp-text">
+          <p class="rsvp-lead">Open the calendar invite I&rsquo;ve sent you and click <strong>Yes</strong>.</p>
+          <p>That adds the call to your calendar in one click.</p>
+        </div>
+        <div class="rsvp-mock" aria-hidden="true">
+          <div class="rsvp-mock-head">
+            <span class="rsvp-mock-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/></svg></span>
+            <span><b>Invitation: Free game plan session with <span data-elm="coachFirstName">Elliot</span></b><small>ELM Coaching &middot; <span data-elm="sessionMinutes">20</span> minutes</small></span>
+          </div>
+          <div class="rsvp-mock-row">
+            <span>Going?</span>
+            <span class="rsvp-mock-btn is-yes">Yes</span>
+            <span class="rsvp-mock-btn">Maybe</span>
+            <span class="rsvp-mock-btn">No</span>
+          </div>
+          <span class="rsvp-mock-pointer">Click here</span>
+        </div>
+      </div>
+      <p class="step-note">Not there? Check your spam or promotions folder. If you need to change your time, send me a message on <a class="is-missing" data-elm-tel="coachPhone">[Elliot&rsquo;s number]</a> and we&rsquo;ll work something out!</p>
+    </div>
+  </section>
+
+  <!-- Step 3: what to bring -->
+  <section class="confirm-step">
+    <div class="step-card step-media">
+      <div class="step-image"><img src="assets/offer-mockup.png" data-elm-src="offerImage" alt="The ELM Recipe Book, The Skinny-Fat Blueprint and the health calculator on a laptop" width="1048" height="810" loading="lazy" /></div>
+      <div class="step-text">
+        <p class="step-label"><span class="step-num">3</span><span>Step 3: Come ready</span></p>
+        <h2>Know your numbers and what you want</h2>
+        <p>Bring your calorie and macro targets from the calculator. Have a think about the physique you actually want, and what has made you drop off in the past. That&rsquo;s all you need &ndash; we&rsquo;ll build your action plan together on the call.</p>
+        <!-- Their targets, when this is the same visit as the calculator -->
+        <p class="step-targets" id="stepTargets" hidden></p>
+        <ul class="step-list">
+          <li><span>A free <span data-elm="sessionMinutes">20</span>-minute chat, one to one with <span data-elm="coachFirstName">Elliot</span></span></li>
+          <li><span>Your targets, recommended meals and training, step by step</span></li>
+          <li><span>A specific plan you can implement within the next 7 days</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Before your call: written answers -->
+  <section class="confirm-faq">
+    <span class="eyebrow">Before your call</span>
+    <h2>Your questions, answered</h2>
+    <p class="confirm-faq-sub">Quick answers to the questions I get asked most, so we can spend your call on you.</p>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>What will we cover on the call?</summary>
+        <p>Where you are now, where you want to get to, and what keeps pulling you back to average. Then we&rsquo;ll work out what needs to change first, and you&rsquo;ll leave with a simple action plan you can start this week. You&rsquo;ll also get access to The ELM Recipe Book and The Skinny-Fat Blueprint.</p>
+      </details>
+      <details class="faq-item">
+        <summary>I&rsquo;ve been in and out of the gym for years. Why would this time be different?</summary>
+        <p>If you keep dropping off, the plan probably never fitted your life. On the call we&rsquo;ll look at what has made you stop before and build around it, so one bad week doesn&rsquo;t turn into six months off.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Should I bulk or cut first?</summary>
+        <p>It depends on where you&rsquo;re starting from, and for a lot of skinny fat guys the answer is neither. Bring your targets to the call and we&rsquo;ll work out the right starting point for your body.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do I have to give up the foods I enjoy?</summary>
+        <p>No. A plan that bans everything you like won&rsquo;t last. We&rsquo;ll build your targets around the life you actually have, including meals out.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Will I have to live in the gym?</summary>
+        <p>No. Tell me how many days you can realistically train and we&rsquo;ll make those days count. A few good sessions every week beats six for a fortnight and then nothing.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Who will I be speaking with?</summary>
+        <p>Me! I&rsquo;m Elliot. I help men in their 20s and 30s go from average to a physique they&rsquo;re proud of. It&rsquo;s a free <span data-elm="sessionMinutes">20</span>-minute chat, just you and me. Everything you need to join is in your confirmation, so keep an eye on your SMS and inbox.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is there a catch? Will I be sold to?</summary>
+        <p>The call is free, and you&rsquo;ll leave with your action plan either way. If it makes sense for you, I&rsquo;ll explain how my coaching works, but there&rsquo;s no pressure at all. It&rsquo;s completely your decision.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What if I need to change my time?</summary>
+        <p>No problem. Send me a message on <a class="is-missing" data-elm-tel="coachPhone">[Elliot&rsquo;s number]</a> and we&rsquo;ll work something out!</p>
+      </details>
+    </div>
+  </section>
+
+  <div class="signoff">
+    <p>I look forward to chatting on our call!<br /><span>&ndash; Elliot</span></p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wordmark" data-elm-logo><span class="wm-main">ELM Coaching</span></div>
+  <div class="footer-links">
+    <a href="#" data-elm-href="termsUrl">Terms &amp; Conditions</a>
+    <a href="#" data-elm-href="privacyUrl">Privacy Policy</a>
+    <a href="#" data-elm-href="instagramUrl" target="_blank" rel="noopener">Instagram</a>
+  </div>
+  <p class="footer-copy">
+    &copy; 2026 ELM Coaching. All rights reserved.<br />
+    This site is not a part of the Facebook website or Facebook Inc. Additionally, this site is NOT endorsed by Facebook in any way. FACEBOOK is a trademark of FACEBOOK, Inc.
+  </p>
+</footer>
+
+<script>
+(function () {
+  var CFG = window.ELM || {};
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var lead = {}, calc = null;
+  try { lead = JSON.parse(sessionStorage.getItem('elmLead') || '{}') || {}; } catch (e) {}
+  try { calc = JSON.parse(sessionStorage.getItem('elmCalc') || 'null'); } catch (e) {}
+  if (lead.first_name) document.getElementById('confirmTitle').textContent = 'You’re booked in, ' + lead.first_name + '! Here’s what happens next';
+
+  // ---- Step 1's video ----
+  // A Wistia ID if there is one, otherwise the video file in assets/.
+  var stage = document.getElementById('confirmPlayer');
+  var over = document.getElementById('confirmOver');
+  var playBtn = document.getElementById('confirmPlay');
+  var soundBtn = document.getElementById('confirmSound');
+  if (CFG.confirmVideoWistiaId) {
+    var p = document.createElement('script');
+    p.src = 'https://fast.wistia.com/player.js'; p.async = true;
+    document.head.appendChild(p);
+    var m = document.createElement('script');
+    m.src = 'https://fast.wistia.com/embed/' + encodeURIComponent(CFG.confirmVideoWistiaId) + '.js';
+    m.async = true; m.type = 'module';
+    document.head.appendChild(m);
+    var w = document.createElement('wistia-player');
+    w.setAttribute('media-id', CFG.confirmVideoWistiaId);
+    w.setAttribute('aspect', '1.7777777777777777');
+    document.getElementById('confirmEmpty').remove();
+    stage.insertBefore(w, over);
+  } else if (CFG.confirmVideoFile) {
+    var v = document.createElement('video');
+    v.src = CFG.confirmVideoFile;
+    if (CFG.confirmVideoRatio) stage.style.setProperty('--ratio', CFG.confirmVideoRatio);
+    if (CFG.confirmVideoPoster) v.poster = CFG.confirmVideoPoster;
+    v.muted = true; v.playsInline = true; v.preload = 'metadata';
+    v.setAttribute('playsinline', '');
+    document.getElementById('confirmEmpty').remove();
+    stage.insertBefore(v, over);
+    over.hidden = false;
+    var preview = true;
+    // Until the first tap: silent and looping if the browser allows it,
+    // "Tap for sound" over it; otherwise the play button.
+    function show(state) { playBtn.hidden = state !== 'play'; soundBtn.hidden = state !== 'sound'; over.hidden = state === 'none'; }
+    function startWithSound() {
+      preview = false;
+      v.muted = false; v.loop = false; v.controls = true;
+      try { v.currentTime = 0; } catch (e) {}
+      var r = v.play(); if (r && r.catch) r.catch(function () {});
+      show('none');
+    }
+    over.addEventListener('click', startWithSound);
+    if (reduced) {
+      show('play');
+    } else {
+      v.loop = true;
+      var r = v.play();
+      if (r && r.then) r.then(function () { if (preview) show('sound'); }, function () { if (preview) show('play'); });
+      else show('play');
+    }
+  }
+
+  // ---- Their targets, from the calculator in this visit ----
+  var t = calc && calc.targets;
+  if (!(t && t.calories) && calc && calc.answers && CFG.targets) { try { t = CFG.targets(calc.answers); } catch (e) {} }
+  if (t && t.calories > 0) {
+    var n = function (x) { return Math.round(x).toLocaleString('en-AU'); };
+    var box = document.getElementById('stepTargets');
+    box.innerHTML = '<span>Your targets</span> <b>' + n(t.calories) + '</b> calories &middot; <b>' + n(t.protein) + 'g</b> protein &middot; <b>' +
+      n(t.carbs) + 'g</b> carbs &middot; <b>' + n(t.fats) + 'g</b> fats';
+    box.hidden = false;
+  }
+
+  // ---- Add to calendar ----
+  var mins = CFG.sessionMinutes || 20;
+  var coach = CFG.coachFirstName || 'Elliot';
+  var title = 'Free game plan session with ' + coach + ' (ELM Coaching)';
+  var details = 'Your free 1:1 game plan session with ' + coach +
+    '. Everything you need to join is in your confirmation SMS/email. Have your calculator targets handy.';
+  var btns = ['calGoogle', 'calOutlook', 'calIcs'].map(function (id) { return document.getElementById(id); });
+  function pad(x) { return (x < 10 ? '0' : '') + x; }
+  function utc(d) { return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z'; }
+  function setLinks(start) {
+    var end = new Date(start.getTime() + mins * 60000);
+    btns[0].href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) +
+      '&dates=' + utc(start) + '/' + utc(end) + '&details=' + encodeURIComponent(details);
+    btns[1].href = 'https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=' + encodeURIComponent(title) +
+      '&startdt=' + encodeURIComponent(start.toISOString()) + '&enddt=' + encodeURIComponent(end.toISOString()) + '&body=' + encodeURIComponent(details);
+    var esc = function (s) { return s.replace(/([,;\\])/g, '\\$1'); };
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ELM Coaching//Call//EN', 'BEGIN:VEVENT',
+      'UID:' + utc(start) + '-call@elm-coaching', 'DTSTAMP:' + utc(new Date()),
+      'DTSTART:' + utc(start), 'DTEND:' + utc(end), 'SUMMARY:' + esc(title), 'DESCRIPTION:' + esc(details),
+      'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title), 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    btns[2].href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+  }
+  var qs = new URLSearchParams(window.location.search);
+  // ?start= from the GHL listener in config.js; the other names in case
+  // GHL's own redirect is used instead.
+  var given = qs.get('start') || qs.get('startTime') || qs.get('start_time') || qs.get('appointment_start_time');
+  var startAt = given ? new Date(given) : null;
+  if (startAt && !isNaN(startAt)) {
+    document.getElementById('addCalTime').textContent = startAt.toLocaleString('en-AU', {
+      weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+    });
+    setLinks(startAt);
+    document.getElementById('addCal').hidden = false;
+    document.getElementById('rsvp').hidden = true;
+  }
+  // The Meta "Schedule" event is sent by the GHL listener in config.js as
+  // the booking is made, so it is not sent again here.
+})();
+</script>
+
+</body>
+</html>
