@@ -127,18 +127,18 @@ window.ELM = {
   // code. While it is empty, vslWistiaId plays, then vslFile. With all three
   // empty the page shows a placeholder, and the buttons stay locked
   // (result.html?watched=99 unlocks them for testing).
-  // Until the Tella link is in, the web copy of the VSL in assets/ plays.
-  vslTellaId: '',
+  // Elliot's VSL (V3, 3:26, edited 2027-01-01) is on Tella.
+  vslTellaId: 'vid_cmychvgcb001d08kxhetlbip5',
   // How fast the Tella video plays: 1 is normal, 1.1 is 10% faster.
-  vslSpeed: 1,
+  vslSpeed: 1.1,
   vslWistiaId: '',
-  vslFile: 'assets/elliot-vsl.mp4',
-  seconds: 209,              // runtime; corrected from the video once it loads
+  vslFile: '',
+  seconds: 206,              // runtime; corrected from the video once it loads
   // At this share of the video the gift is reached and the Skinny-Fat
   // Blueprint & Recipe Book buttons unlock. They open the booking pop-up.
-  // 81.5% is 2:50 of the video, as Elliot says "the button under this video
+  // 82.4% is 2:50 of the video, as Elliot says "the button under this video
   // has just unlocked". Re-time it if the video is re-cut.
-  unlockAtPercent: 81.5,
+  unlockAtPercent: 82.4,
 
   // ---- Booking ---------------------------------------------------------
   // The ID of Elliot's GHL calendar, embedded in the pop-up on result.html
