@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:ital,wght@1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <!-- Settings for every page, the calculator, and the Meta pixel once it has an ID. -->
 <script src="config.js"></script>
-<link rel="stylesheet" href="brand.css?v=1" />
+<link rel="stylesheet" href="brand.css?v=2" />
 </head>
 <body>
 <header class="header">
@@ -640,19 +640,17 @@ window.addEventListener('pageshow', function (e) {
   let els = [];
   try { els = Array.prototype.slice.call(document.querySelectorAll(sel)); } catch (e) { return; }
   const io = new IntersectionObserver(function (entries) {
+    let n = 0;   // the stagger runs over what arrives together, so nothing waits on a phone
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
-      const el = e.target;
+      const el = e.target, d = Math.min(n++, 5) * 90;
       io.unobserve(el);
+      el.style.setProperty('--d', d + 'ms');
       el.classList.add('is-in');
-      setTimeout(function () { el.classList.remove('reveal', 'is-in'); el.style.removeProperty('--d'); }, 1100 + (parseInt(el.dataset.d, 10) || 0));
+      setTimeout(function () { el.classList.remove('reveal', 'is-in'); el.style.removeProperty('--d'); }, 1100 + d);
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   els.forEach(function (el) {
-    const sibs = Array.prototype.filter.call(el.parentElement.children, function (c) { return c.matches(sel); });
-    const d = sibs.indexOf(el) * 90;
-    el.dataset.d = d;
-    el.style.setProperty('--d', d + 'ms');
     el.classList.add('reveal');
     io.observe(el);
   });

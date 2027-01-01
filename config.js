@@ -50,8 +50,16 @@ window.ELM = {
     { img: 'assets/results/transformation-15.jpg', time: '6 months', from: '64kg', to: '68kg' }
   ],
   // Real client words only, e.g. [['Sam', 'What Sam said.'], ...].
-  // Empty: marked placeholders show. The first is also the booking pop-up's.
-  quotes: [],
+  // Empty: marked placeholders show. These five are from Elliot (2027-01-01).
+  quotes: [
+    ['Brad H', 'I didn’t take my t-shirt off before working with Elliot. I have a sick physique now, when all my mates saw me at the beach they were like bro WTF.. where have you been hiding?'],
+    ['Danial H', 'I’ve never looked so good before and seen my abs like this. All props to Elliot, he’s done such an incredible job for me and made the process so easy to follow. Lowkey a wizard at this point.'],
+    ['Jake Z', 'Elliot has genuinely helped me so much in life, losing 15kg in 16 weeks. Before working with Elliot, I realised I had no idea what I was doing. The time, effort and knowledge he’s put into helping me has completely transformed my life.'],
+    ['Lewis H', '6 weeks ago, joined with Elliot. 8kgs down, I love how easy it is to follow. Elliot’s always there whenever I need him making everything easy so I don’t have to worry about anything'],
+    ['Michael E', 'A year ago I was very insecure in myself, I didn’t like going out in public. Since teaming up with Elliot, I’ve managed to drop 20kgs in 20 weeks which is crazy to me, it’s been life changing ever since']
+  ],
+  // The short one in the booking pop-up: a sentence from the list above.
+  popupQuote: ['Danial H', 'I’ve never looked so good before and seen my abs like this.'],
 
   // ---- The calculator --------------------------------------------------
   // The sums:

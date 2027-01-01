@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:ital,wght@1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <!-- Settings for every page, and the Meta pixel once it has an ID. -->
 <script src="config.js"></script>
-<link rel="stylesheet" href="brand.css?v=1" />
+<link rel="stylesheet" href="brand.css?v=2" />
 </head>
 <body class="pg-result">
 <header class="header">
@@ -90,7 +90,7 @@
     <a class="unlock" href="#" aria-disabled="true">
       <span class="unlock-row">
         <svg class="unlock-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-        <span>Get the Skinny-Fat Blueprint &amp; Recipe Book</span>
+        <span class="unlock-text"><span>Get the Skinny-Fat Blueprint</span> <span>&amp; Recipe Book</span></span>
       </span>
     </a>
   </div>
@@ -135,7 +135,7 @@
       <a class="unlock" href="#" aria-disabled="true">
         <span class="unlock-row">
           <svg class="unlock-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <span>Get the Skinny-Fat Blueprint &amp; Recipe Book</span>
+          <span class="unlock-text"><span>Get the Skinny-Fat Blueprint</span> <span>&amp; Recipe Book</span></span>
         </span>
       </a>
       <p class="unlock-note" id="unlockNote2">Unlocks when the video reaches the gift.</p>
@@ -163,7 +163,7 @@
   <p class="modal-flag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg> <span>One last step &middot; Limited spots available</span></p>
   <div class="modal-grid">
     <div class="modal-copy">
-      <h2 id="modalTitle">Book your FREE 1:1 game plan session to get the Skinny-Fat Blueprint &amp; Recipe Book</h2>
+      <h2 id="modalTitle">Book your FREE 1:1 game plan session to get the <span style="white-space: nowrap">Skinny-Fat</span> Blueprint &amp; Recipe Book</h2>
       <p>You&rsquo;ve got your numbers. Now you need the food and training that turn them into a physique people notice.</p>
       <p>I&rsquo;ll guide you through your targets, recommended meals and training step by step. You&rsquo;ll have <strong>a specific plan you can implement within the next 7 days</strong> to start looking like you train.</p>
       <div class="coach">
@@ -210,10 +210,24 @@
   }
   if (t && t.calories > 0) {
     const n = function (v) { return Math.round(v).toLocaleString('en-AU'); };
-    rollIn(document.getElementById('figCalories'), n(t.calories), 0);
-    rollIn(document.getElementById('figProtein'), n(t.protein), 0.5);
-    rollIn(document.getElementById('figCarbs'), n(t.carbs), 0.65);
-    rollIn(document.getElementById('figFats'), n(t.fats), 0.8);
+    const rollCalories = reels(document.getElementById('figCalories'), n(t.calories), 0);
+    const rollMacros = [
+      reels(document.getElementById('figProtein'), n(t.protein), 0.15),
+      reels(document.getElementById('figCarbs'), n(t.carbs), 0.3),
+      reels(document.getElementById('figFats'), n(t.fats), 0.45)
+    ];
+    // The roll waits until it can be seen: the bubble has arrived, and the
+    // numbers are on the screen. On a phone they can start below the fold, or
+    // the page can still be loading. The macros follow the calories.
+    if (!reduced) {
+      const row = document.querySelector('.macro-row');
+      row.classList.add('is-waiting');
+      const caloriesRolling = Promise.all([bubbleIn(), inView(document.getElementById('figCalories'), 0.6)]).then(rollCalories);
+      Promise.all([caloriesRolling.then(function () { return wait(700); }), inView(row, 0.4)]).then(function () {
+        row.classList.remove('is-waiting');
+        rollMacros.forEach(function (roll) { roll(); });
+      });
+    }
     // "Lightly Active (Exercise 1-3 times/week)" reads as "Lightly Active" here
     const short = function (s) { return String(s || '').replace(/\s*\(.*\)\s*$/, ''); };
     const meta = document.getElementById('resultMeta');
@@ -222,12 +236,32 @@
     meta.hidden = false;
   }
 
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // The bubble's own entrance (.result-panel in brand.css), counted from the
+  // first frame drawn. The number font is waited for too, but not for long.
+  function bubbleIn() {
+    const painted = new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : null;
+    return Promise.all([painted.then(function () { return wait(550); }), Promise.race([fonts, wait(1500)])]);
+  }
+  function inView(el, share) {
+    return new Promise(function (r) {
+      if (!('IntersectionObserver' in window)) { r(); return; }
+      const io = new IntersectionObserver(function (en) {
+        if (!en.some(function (e) { return e.isIntersecting; })) return;
+        io.disconnect(); r();
+      }, { threshold: share });
+      io.observe(el);
+    });
+  }
+
   // Each digit is a reel that spins down to its number, left to right, one
-  // landing after the other. Separators stand still.
-  function rollIn(el, text, delay) {
+  // landing after the other. Separators stand still. Sets the reels at zero
+  // and returns the function that starts them.
+  function reels(el, text, delay) {
     el.setAttribute('aria-label', text);
     el.setAttribute('role', 'img');
-    if (reduced) { el.textContent = text; return; }
+    if (reduced) { el.textContent = text; return function () {}; }
     el.textContent = '';
     el.classList.add('is-reels');
     const strips = [];
@@ -251,10 +285,9 @@
       el.appendChild(cell);
       strips.push(strip);
     });
-    // Two frames on, so the starting position is painted before it moves.
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
+    return function () {
       strips.forEach(function (st) { st.style.transform = 'translateY(' + (-1.15 * Number(st.dataset.to)) + 'em)'; });
-    }); });
+    };
   }
 
   // ---- Client results ----
@@ -282,7 +315,8 @@
       '<figcaption class="t-name"><span class="t-avatar" aria-hidden="true">' + initials + '</span>' + esc(q[0]) + '</figcaption></figure>');
     quotes.appendChild(slide);
   });
-  if (REAL_QUOTES) document.querySelector('#modalQuote span').innerHTML = '&ldquo;' + esc(QUOTES[0][1]) + '&rdquo; <b>&ndash; ' + esc(QUOTES[0][0]) + '</b>';
+  const POPUP = CFG.popupQuote || (REAL_QUOTES ? QUOTES[0] : null);
+  if (POPUP) document.querySelector('#modalQuote span').innerHTML = '&ldquo;' + esc(POPUP[1]) + '&rdquo; <b>&ndash; ' + esc(POPUP[0]) + '</b>';
   // "Read more" only on the quotes that are cut short
   function fitQuotes() {
     quotes.querySelectorAll('.t-card').forEach(function (card) {
@@ -624,6 +658,14 @@
       const box = document.getElementById('modalCal');
       box.innerHTML = '';
       box.appendChild(f);
+      // Phones show the calendar a little smaller (brand.css). Scaling leaves
+      // its old height behind, so that is taken off as GHL resizes it.
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(function () {
+          const spare = Math.round(f.offsetHeight - f.getBoundingClientRect().height);
+          f.style.marginBottom = spare > 0 ? -spare + 'px' : '';
+        }).observe(f);
+      }
       const s = document.createElement('script');
       s.src = 'https://link.msgsndr.com/js/form_embed.js';
       document.body.appendChild(s);
@@ -702,18 +744,17 @@
   if (!reduced && 'IntersectionObserver' in window) {
     const els = document.querySelectorAll('.tools-lead, .tools .tick-card, .proof .section-eyebrow, .proof .section-title, .slider-label, .slider');
     const io = new IntersectionObserver(function (entries) {
+      let n = 0;   // the stagger runs over what arrives together, so nothing waits on a phone
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         const el = en.target;
+        el.style.setProperty('--d', (Math.min(n++, 5) * 90) + 'ms');
         el.classList.add('is-in');
         io.unobserve(el);
         setTimeout(function () { el.classList.remove('reveal', 'is-in'); el.style.removeProperty('--d'); }, 1400);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    let last = null, n = 0;
     els.forEach(function (el) {
-      if (el.parentElement !== last) { last = el.parentElement; n = 0; }
-      el.style.setProperty('--d', (n++ * 90) + 'ms');
       el.classList.add('reveal');
       io.observe(el);
     });
