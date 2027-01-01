@@ -396,10 +396,118 @@
   // The player has no scrub bar of its own: our bar under it shows progress
   // and cannot be dragged. As a backstop, any jump ahead of the furthest point
   // legitimately reached is put back (see the loop at the bottom).
+  // Tella plays in a frame of its own, so it is not a <video> we can read.
+  // This stands in for one: the same currentTime, paused, muted, play() and
+  // pause() the rest of the page uses, passed to and from Tella's player
+  // (its Embed API: https://www.tella.com/docs/embed-api).
+  function tellaPlayer(ref) {
+    const id = (/video\/([\w-]+)/.exec(ref) || [null, String(ref).trim()])[1];   // an ID, a link or the embed code
+    const src = new URL('https://www.tella.com/video/' + encodeURIComponent(id) + '/embed');
+    // No title, no Tella link, no "Record your own" button, no captions (they are in the video)
+    const opts = { b: 0, title: 0, a: 0, loop: 0, t: 0, muted: 1, autoPlay: 'true', wt: 0, o: 0, captions: 0, speed: CFG.vslSpeed || 1 };
+    Object.keys(opts).forEach(function (k) { src.searchParams.set(k, opts[k]); });
+    const frame = document.createElement('iframe');
+    frame.src = src.toString();
+    frame.title = 'Video from Elliot';
+    frame.allow = 'autoplay; fullscreen';
+    frame.tabIndex = -1;
+    frame.setAttribute('inert', '');                  // no click or key reaches it: there is no pause
+    // The picture sits a touch high in Tella's frame, which leaves a thin black
+    // strip along the bottom: enlarged 2.5% from the top, the strip is cut off.
+    frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;transform:scale(1.025);transform-origin:50% 0';
+
+    let ready = false, queue = [], state = 'idle', time = 0, at = 0, length = NaN, muted = true;
+    let seek = null;         // { to, until }: ignore reports from before a jump has landed
+    let pending = null;      // the play() still waiting for an answer
+    const on = {};
+    function send(m) { if (ready) frame.contentWindow.postMessage(m, src.origin); else queue.push(m); }
+    function emit(name) { (on[name] || []).forEach(function (f) { f(); }); }
+    function moving() { return state === 'playing' || state === 'seeking' || state === 'stalled'; }
+
+    window.addEventListener('message', function (e) {
+      if (e.origin !== src.origin || e.source !== frame.contentWindow || !e.data) return;
+      const d = e.data;
+      if (d.type === 'ready') {
+        if (ready) return;
+        ready = true;
+        queue.splice(0).forEach(send);
+        emit('ready');
+        return;
+      }
+      if (d.type !== 'timeUpdate' && d.type !== 'playbackState') return;
+      if (d.duration > 0 && isFinite(d.duration)) length = d.duration;
+      if (isFinite(d.currentTime)) {
+        if (seek && (Math.abs(d.currentTime - seek.to) < 1.5 || Date.now() > seek.until)) seek = null;
+        if (!seek) { time = d.currentTime; at = Date.now(); }
+      }
+      if (d.type === 'playbackState') {
+        const was = moving();
+        state = d.state;
+        if (pending && state === 'playing') { pending.done(); }
+        if (was && !moving()) emit('pause');
+      } else if (state !== 'playing') {
+        state = 'playing';                            // time only moves while it plays
+        if (pending) pending.done();
+      }
+    });
+    frame.addEventListener('load', function () {      // in case it was ready before we were listening
+      if (!ready) frame.contentWindow.postMessage({ type: 'hello' }, src.origin);
+    });
+
+    return {
+      frame: frame,
+      get duration() { return length; },
+      // Tella reports about four times a second: count on from the last report
+      get currentTime() {
+        const t = state === 'playing' && !seek ? time + Math.min(0.4, (Date.now() - at) / 1000) * (CFG.vslSpeed || 1) : time;
+        return length > 0 ? Math.min(t, length) : t;
+      },
+      set currentTime(t) { time = t; at = Date.now(); seek = { to: t, until: Date.now() + 2500 }; send({ type: 'seek', time: t }); },
+      get paused() { return !moving(); },
+      get ended() { return length > 0 && !moving() && time >= length - 0.5; },
+      get muted() { return muted; },
+      set muted(m) { muted = !!m; send({ type: muted ? 'mute' : 'unmute' }); },
+      pause: function () { if (pending) pending.done(); send({ type: 'pause' }); },
+      // Tella does not say when the browser refuses to play, so no answer in
+      // time counts as a refusal, as a <video> would report it.
+      play: function () {
+        if (this.ended) this.currentTime = 0;
+        send({ type: 'play' });
+        if (state === 'playing') return Promise.resolve();
+        if (pending) return pending.promise;
+        const p = {};
+        p.promise = new Promise(function (resolve, reject) {
+          let timer = null;
+          p.done = function () { clearTimeout(timer); pending = null; resolve(); };
+          (function wait() {
+            timer = setTimeout(function () {
+              if (!ready || moving()) { wait(); return; }   // still loading, not refused
+              pending = null;
+              const err = new Error('Playback did not start'); err.name = 'NotAllowedError';
+              reject(err);
+            }, 1200);
+          })();
+        });
+        pending = p;
+        return p.promise;
+      },
+      addEventListener: function (name, f) { (on[name] = on[name] || []).push(f); }
+    };
+  }
+
   let SECONDS = CFG.seconds || 600;
   let video = null;
   const stage = document.getElementById('playerStage');
-  if (CFG.vslWistiaId) {
+  if (CFG.vslTellaId) {
+    video = tellaPlayer(CFG.vslTellaId);
+    document.getElementById('playerEmpty').remove();
+    stage.appendChild(video.frame);
+    const poll = setInterval(function () {
+      const d = video.duration;
+      if (d && isFinite(d) && d > 0) { SECONDS = d; clearInterval(poll); }
+    }, 500);
+    setTimeout(function () { clearInterval(poll); }, 30000);
+  } else if (CFG.vslWistiaId) {
     const lib = document.createElement('script');
     lib.src = 'https://fast.wistia.com/player.js'; lib.async = true;
     document.head.appendChild(lib);
@@ -569,15 +677,26 @@
     });
   }
   let shown = null;
+  // Some phones only let a video in a frame play with sound when the tap lands
+  // on the frame itself. If our tap could not start Tella, the next one goes
+  // straight to its player; ours takes over again once it is playing.
+  let handedOver = false;
+  function handOver(yes) {
+    if (!video || !video.frame || handedOver === yes) return;
+    handedOver = yes;
+    over.style.pointerEvents = yes ? 'none' : '';
+    if (yes) video.frame.removeAttribute('inert'); else video.frame.setAttribute('inert', '');
+  }
   function syncOverlay() {
     const paused = !video || video.paused !== false;
+    handOver(playing && blocked && paused && !atEnd());
     // After they press play, the play button is back only at the end, or if
     // the browser needs a tap to carry on.
     const state = !video ? 'none' : preview ? (paused ? 'play' : 'sound')
       : paused && (blocked || atEnd()) ? 'play' : 'none';
-    if (state === shown) return;
-    shown = state;
-    playBtn.hidden = state !== 'play';
+    if (state + handedOver === shown) return;
+    shown = state + handedOver;
+    playBtn.hidden = state !== 'play' || handedOver;   // Tella's own play button shows instead
     soundBtn.hidden = state !== 'sound';
     over.classList.toggle('is-preview', preview);   // the whole video is the tap target
   }

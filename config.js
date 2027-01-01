@@ -122,16 +122,23 @@ window.ELM = {
   // watched-complete, protocol-unlocked and protocol-claimed here.
   progressWebhook: '',
 
-  // ---- The video on result.html (Wistia) --------------------------------
-  // With both empty the page shows a placeholder, and the buttons stay
-  // locked (result.html?watched=80 unlocks them for testing). vslFile is a
-  // video file in this folder; vslWistiaId takes over once it is filled in.
+  // ---- The video on result.html (Tella) ---------------------------------
+  // vslTellaId is the video on Tella: its ID, its link or its whole embed
+  // code. While it is empty, vslWistiaId plays, then vslFile. With all three
+  // empty the page shows a placeholder, and the buttons stay locked
+  // (result.html?watched=99 unlocks them for testing).
+  // Until the Tella link is in, the web copy of the VSL in assets/ plays.
+  vslTellaId: '',
+  // How fast the Tella video plays: 1 is normal, 1.1 is 10% faster.
+  vslSpeed: 1,
   vslWistiaId: '',
-  vslFile: '',
-  seconds: 600,              // runtime; corrected from the video once it loads
+  vslFile: 'assets/elliot-vsl.mp4',
+  seconds: 209,              // runtime; corrected from the video once it loads
   // At this share of the video the gift is reached and the Skinny-Fat
   // Blueprint & Recipe Book buttons unlock. They open the booking pop-up.
-  unlockAtPercent: 75,
+  // 81.5% is 2:50 of the video, as Elliot says "the button under this video
+  // has just unlocked". Re-time it if the video is re-cut.
+  unlockAtPercent: 81.5,
 
   // ---- Booking ---------------------------------------------------------
   // The ID of Elliot's GHL calendar, embedded in the pop-up on result.html
